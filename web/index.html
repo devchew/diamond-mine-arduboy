@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diamond Mine for Arduboy FX</title>
+<meta name="description" content="A small factory game about a very long plot of land, for the Arduboy FX. Play it in your browser.">
+<meta name="theme-color" content="#111111">
+<style>
+  :root {
+    --bg: #101010;
+    --panel: #1b1b1b;
+    --line: #2e2e2e;
+    --text: #e9e9e9;
+    --muted: #a0a0a0;
+    --accent: #f2c14e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-size: 2rem; margin: 0 0 4px; letter-spacing: 0.02em; }
+  h2 { font-size: 1.15rem; margin: 36px 0 10px; color: var(--accent); }
+  p { margin: 0 0 12px; }
+  .lead { color: var(--muted); margin-bottom: 24px; }
+  a { color: var(--accent); }
+  .player {
+    background: #000;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    aspect-ratio: 2 / 1;
+    width: 100%;
+  }
+  .player iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .hint { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+  .downloads { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .button {
+    display: inline-block;
+    padding: 9px 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .button.primary { background: var(--accent); border-color: var(--accent); color: #111; }
+  .button:hover { border-color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  kbd {
+    font: 0.85rem ui-monospace, Menlo, Consolas, monospace;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+  ul { padding-left: 20px; margin: 0 0 12px; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Diamond Mine</h1>
+  <p class="lead">A small factory game about a very long plot of land, for the Arduboy FX.
+    The diamonds lie at its far end.</p>
+
+  <div class="player"><iframe id="emulator" title="Diamond Mine in the Ardens emulator" allowfullscreen></iframe></div>
+  <p class="hint">Click the game first so it gets the keyboard: arrows, <kbd>A</kbd> or <kbd>Z</kbd> for A,
+    <kbd>S</kbd> or <kbd>X</kbd> for B. On a phone the buttons are on the screen.</p>
+
+  <div class="downloads">
+    <a class="button primary" id="dl-arduboy" href="DiamondMine.arduboy?v=__VERSION__" download="DiamondMine.arduboy">Download .arduboy</a>
+    <a class="button" href="DiamondMine.hex?v=__VERSION__" download="DiamondMine.hex">Download .hex</a>
+    <a class="button" href="DiamondMine-fxdata.bin?v=__VERSION__" download="DiamondMine-fxdata.bin">Download FX data</a>
+    <a class="button" href="https://github.com/devchew/diamond-mine-arduboy">Source code</a>
+  </div>
+
+  <h2>The game</h2>
+  <p>You are an engineer and you have just bought a plot of land: narrow, but very, very long. You can only
+    afford its first few metres. Put drills on ore, lay belts to the loading bay, and it sells everything it
+    gets. Spend the money on more machines, faster belts and the next rows of land, and dig your way down to
+    the diamonds. Selling the first one wins the game.</p>
+  <ul>
+    <li><b>Drills</b> mine the ore under them: coal, iron, copper, silver and diamonds.</li>
+    <li><b>Belts</b> carry it to one of the three ramps of the loading bay, top right.</li>
+    <li><b>Smelters</b> turn ore into bars, which are worth much more.</li>
+    <li><b>Crushers</b> prepare silver ore, which cannot be smelted as it is.</li>
+    <li><b>Splitters</b> share one belt out to the left and the right.</li>
+    <li><b>Contracts</b> pay a bonus for a delivery, and finishing them unlocks more in the shop.</li>
+    <li><b>Dynamite</b> clears the rocks that block your land. The shop sells it late in the game.</li>
+  </ul>
+
+  <h2>Controls</h2>
+  <table>
+    <tr><th>Button</th><th>In the game</th><th>In the shop, the menu or a message</th></tr>
+    <tr><td>D-pad</td><td>move the cursor</td><td>choose</td></tr>
+    <tr><td>B</td><td>build, remove or blast with what is picked</td><td>buy / pick</td></tr>
+    <tr><td>hold B + D-pad</td><td>lay a line of belts, or remove along the way</td><td></td></tr>
+    <tr><td>A</td><td>rotate the machine under the cursor</td><td>close / next</td></tr>
+    <tr><td>hold A + left / right</td><td>pick the machine or tool</td><td></td></tr>
+    <tr><td>A + B</td><td>open the shop, once you have earned some money</td><td></td></tr>
+    <tr><td>hold A</td><td>open the menu</td><td></td></tr>
+  </table>
+  <p class="hint">The menu's Swap A/B turns the two buttons round. Alt mode shows what the machines are doing:
+    a progress bar, and a dot when the output is stuck. The game saves itself when you close the shop, and once
+    a minute while something changes.</p>
+
+  <h2>On a real Arduboy FX</h2>
+  <p>Load the <code>.arduboy</code> file with the Arduboy uploader or put it on your flash cart: it carries the
+    game and its FX data (pictures, texts and the save area).</p>
+
+  <footer>
+    A demake of <a href="https://github.com/devchew/diamond-mine">Diamond Mine for CHGame</a>.
+    Played here by <a href="https://github.com/tiberiusbrown/Ardens">Ardens</a>.
+  </footer>
+</main>
+<script>
+  // Ardens' player loads the game from this page's own address (GitHub Pages allows it).
+  var file = new URL('DiamondMine.arduboy?v=__VERSION__', window.location.href).href;
+  document.getElementById('emulator').src =
+    'https://tiberiusbrown.github.io/Ardens/player.html?file=' + encodeURIComponent(file);
+</script>
+</body>
+</html>

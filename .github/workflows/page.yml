@@ -1,0 +1,81 @@
+# Builds Diamond Mine and deploys the page with it to GitHub Pages; the page plays it in the Ardens player.
+# Settings > Pages > Source must be "GitHub Actions".
+name: Deploy game to Pages
+
+on:
+  # Runs on pushes targeting the default branch
+  push:
+    branches: ["master"]
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
+# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup arduino-cli
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: pip install pillow
+
+      - name: Cache the AVR core, the libraries and the FX tools
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.arduino15
+            ~/Arduino/libraries
+            build/tools
+          key: arduboy-${{ runner.os }}-${{ hashFiles('scripts/build.sh') }}
+
+      - name: Build game
+        run: bash scripts/build.sh
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp -R web/. _site/
+          cp build/DiamondMine.arduboy build/DiamondMine.hex _site/
+          cp build/fxdata.bin _site/DiamondMine-fxdata.bin
+          # A new file name for every build, so browsers and the player do not keep an old one
+          sed -i "s/__VERSION__/${GITHUB_SHA::8}/g" _site/index.html
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

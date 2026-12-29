@@ -1,0 +1,7 @@
+build/
+_site/
+.DS_Store
+__pycache__/
+# made by scripts/build.sh from DiamondMine/fxdata/fxdata.txt
+DiamondMine/fxdata/fxdata.h
+DiamondMine/fxdata/*.bin

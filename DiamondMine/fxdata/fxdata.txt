@@ -1,0 +1,137 @@
+// FX data of Diamond Mine: pictures and texts, built into fxdata.h (addresses) and fxdata.bin by
+// scripts/build.sh. Strings are in single quotes, one a line (fxdata-build.py splits on spaces otherwise).
+// A message is one string: its first line is the title, at most 7 lines of 21 characters follow.
+
+namespace fxd
+
+// ---- pictures (white = lit, black = dark, transparent = left as it is) ----
+// A picture with no transparent pixel at all is stored without a mask: the code draws those with
+// dbmNormal (belts, ramps, splitters, tiles, icons, the font), the others with dbmMasked.
+image_t font          = 'font_6x8.png'          // the Arduboy font, 256 characters
+image_t tiles         = 'tiles_8x8.png'         // by MAP_*, then land for sale
+image_t bay           = 'bay.png'               // the loading bay, map rows 0-1
+image_t beltSprite    = 'belt_8x8.png'          // combo * 2 + frame (Entity.cpp, beltCombo)
+image_t drillSprite   = 'drill_8x8.png'         // direction * 2 + frame
+image_t smelterSprite = 'smelter_8x8.png'       // direction * 4 + 2 idle frames, 2 working
+image_t crusherSprite = 'crusher_8x8.png'       // the same
+image_t splitterSprite = 'splitter_8x8.png'     // direction * 2 + frame
+image_t splitterTop   = 'splittertop_8x8.png'   // its box, over the items: by direction
+image_t rampSprite    = 'ramp_8x8.png'          // 2 frames
+image_t itemSprite    = 'items_4x4.png'         // by ITEM_*
+image_t iconSprite    = 'icons_8x8.png'         // conveyor drill smelter splitter crusher dynamite demolish land
+image_t gem           = 'gem.png'               // the title
+
+// ---- names: tables of addresses, by ITEM_*, ENTITY_* and MAP_* ----
+string nItem0 = 'Nothing'
+string nItem1 = 'Coal'
+string nItem2 = 'Iron ore'
+string nItem3 = 'Copper ore'
+string nItem4 = 'Iron bar'
+string nItem5 = 'Copper bar'
+string nItem6 = 'Diamond'
+string nItem7 = 'Silver ore'
+string nItem8 = 'Crushed silver'
+string nItem9 = 'Silver bar'
+uint24_t itemNames[] = { nItem0, nItem1, nItem2, nItem3, nItem4, nItem5, nItem6, nItem7, nItem8, nItem9 }
+
+string nEnt1 = 'Conveyor'
+string nEnt2 = 'Drill'
+string nEnt3 = 'Smelter'
+string nEnt4 = 'Ramp'
+string nEnt5 = 'Crusher'
+string nEnt6 = 'Splitter'
+uint24_t entityNames[] = { nItem0, nEnt1, nEnt2, nEnt3, nEnt4, nEnt5, nEnt6 }
+
+string nTile0 = 'Earth'
+string nTile1 = 'Rock'
+string nTile3 = 'Loading\nbay'
+string nTile7 = 'Diamonds'
+uint24_t tileNames[] = { nTile0, nTile1, nItem2, nTile3, nTile3, nItem1, nItem3, nTile7, nItem7 }
+
+string tRampInfo  = 'Ramp:\nsells all'
+string tDynamite  = 'Dynamite'
+string tRemove    = 'Remove'
+
+// ---- messages ----
+string mIntro1 = 'Diamond Mine\nYou are an engineer\nand you have just\nbought a plot of\nland: narrow, but\nvery, very long.'
+string mIntro2 = 'Diamond Mine\nYou can only afford\nthe first few\nmetres of it. But\nsomewhere at its\nfar end lie\ndiamonds.'
+string mFirstSteps = 'First steps\nPut the drill on\ncoal, facing a ramp\nof the loading bay\n(top right). Belts\ncarry what it\nmines. The bay\nsells it all.'
+string mControlsB = 'Controls\nD-pad: move\nB: build\nHold B+D-pad: belts\nA: rotate\nHold A+</>: machine\nA+B: shop\nHold A: menu'
+string mControlsA = 'Controls\nD-pad: move\nA: build\nHold A+D-pad: belts\nB: rotate\nHold B+</>: machine\nA+B: shop\nHold B: menu'
+string mSold = 'Sold!\nYour first load is\nsold. Keep it\ncoming: every item\npays.'
+string mShopOpen = 'Shop open\nMoney in the bank!\nPress A+B to buy\nbelts, drills and\nmore land.'
+string mWin = 'You are rich!\nYour first diamond\nis sold: the mine\nis made. Thanks for\nplaying! Keep\nmining if you like.'
+string mDynamiteB = 'Dynamite\nThe shop sells\ndynamite now. Pick\nit: hold A, press\n</>. Press B on a\nrock to blow it up\nand free the land\nunder it.'
+string mDynamiteA = 'Dynamite\nThe shop sells\ndynamite now. Pick\nit: hold B, press\n</>. Press A on a\nrock to blow it up\nand free the land\nunder it.'
+
+string mOffer0 = 'Contract\nA power plant needs\n100 coal. Deliver\nit and get a $150\nbonus.'
+string mDone0 = 'Contract done\nBonus: $150!\nThe smelter is in\nthe shop now: it\nmakes bars, worth\nmuch more than ore.'
+string mOffer1 = 'Contract\nA factory wants 20\niron bars, for\n$300. Put a drill\non iron ore.'
+string mDone1 = 'Contract done\nBonus: $300!'
+string mOffer2 = 'Contract\nWire makers need 20\ncopper bars, for\n$500. No copper ore\nyet? It is on the\nland for sale.'
+string mDone2 = 'Contract done\nBonus: $500!'
+string mOffer3 = 'Contract\nA jeweller wants 10\nsilver bars, for\n$800. Silver ore\nlies further on\nyour plot.'
+string mDone3 = 'Contract done\nBonus: $800!\nNo more contracts.\nThey say the\ndiamonds are at the\nvery end of your\nplot: go and get\nthem!'
+
+string mHintIron = 'Iron ore\nIron ore sells for\nlittle. Feed it\ninto the back of a\nsmelter: iron bars\npay four times as\nmuch.'
+string mHintCopper = 'Copper ore\nCopper ore: smelt\nit into copper\nbars, worth four\ntimes as much.'
+string mHintSilver = 'Silver ore\nSilver ore must\nfirst go through a\ncrusher, then a\nsmelter. The\ncrusher is in the\nshop now.'
+string mNewCopper = 'New ore\nCopper ore on the\nnew land!'
+string mNewSilver = 'New ore\nSilver ore on the\nnew land!'
+string mNewDiamond = 'Diamonds!\nYou found them at\nlast! Put a drill\non them and deliver\none to the bay.'
+
+// ---- toasts: one or two lines of 21 ----
+string tNoneLeftShop = 'None left: buy more\nin the shop'
+string tNoneLeft     = 'None left'
+string tRockBlast    = 'Rock: blow it up\nfirst'
+string tRockNothing  = 'Rock: nothing goes\nhere'
+string tDrillOre     = 'A drill needs ore\nunder it'
+string tNoDynamite   = 'No dynamite: buy some\nin the shop'
+string tWelcome      = 'Welcome back!'
+string tSaved        = 'Game saved'
+
+// ---- the shop ----
+string sShop      = 'Shop'
+string sFastBelts = 'Fast belts'
+string sLand      = 'Land'
+string sHave      = 'have '
+string sSpeed     = 'speed '
+string sTop       = ': the top'
+string sMoreRows  = '2 more rows: '
+string sAllYours  = 'all yours'
+string sBlasts    = ', blasts rock'
+string sLocked    = '???\nlocked'
+string sSoldOut   = '???\nsold out'
+string sBought    = 'Done!'
+string sNo        = 'Nope'
+string sBuy       = ':Buy  '
+string sClose     = ':Close'
+
+// ---- the menu ----
+string uMenu    = 'Menu'
+string uSave    = 'Save game'
+string uAlt     = 'Alt mode'
+string uSwap    = 'Swap A/B'
+string uSound   = 'Sound'
+string uMusic   = 'Music'
+string uNewGame = 'New game'
+string uSure    = 'Sure? '
+string uAgain   = ' again'
+string uOn      = 'On'
+string uOff     = 'Off'
+string uOk      = ':OK    '
+uint24_t menuNames[] = { uSave, uAlt, uSwap, uSound, uMusic, uNewGame }
+
+// ---- the title and the map ----
+string tTitle    = 'Diamond\nMine'
+string tStart    = ':Start'
+string tContinue = ':Continue'
+string tForSale  = 'FOR SALE'
+string tNext     = ':Next'
+string tOk       = ':OK'
+
+namespace_end
+
+// The save: FX::saveGameState keeps the last one in this 4 KB block.
+savesection
+uint8_t saveArea[] = { 0xFF }

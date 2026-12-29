@@ -1,0 +1,67 @@
+# Builds Diamond Mine and publishes it as a new GitHub release after every push to master that changes the game.
+# Separate from page.yml: that one also runs for the page, and its concurrency group skips queued runs.
+name: Release game
+
+on:
+  push:
+    branches: ["master"]
+    # Only what ends up in the game: not the web page or the docs
+    paths:
+      - "DiamondMine/**"
+      - "scripts/build.sh"
+
+  # A release by hand from the Actions tab
+  workflow_dispatch:
+
+# Lets GITHUB_TOKEN create the tag and the release
+permissions:
+  contents: write
+
+env:
+  # Releases are v<VERSION_PREFIX>.<number of this workflow's run>. Change the prefix for a bigger version.
+  VERSION_PREFIX: "1.0"
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup arduino-cli
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: pip install pillow
+
+      - name: Cache the AVR core, the libraries and the FX tools
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.arduino15
+            ~/Arduino/libraries
+            build/tools
+          key: arduboy-${{ runner.os }}-${{ hashFiles('scripts/build.sh') }}
+
+      - name: Build game
+        run: bash scripts/build.sh
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$VERSION_PREFIX.$GITHUB_RUN_NUMBER"
+          mkdir dist
+          cp build/DiamondMine.hex "dist/DiamondMine-$tag.hex"
+          cp build/fxdata.bin "dist/DiamondMine-$tag-fxdata.bin"
+          cp build/DiamondMine.arduboy "dist/DiamondMine-$tag.arduboy"
+          gh release create "$tag" dist/* \
+            --target "$GITHUB_SHA" \
+            --title "Diamond Mine $tag" \
+            --generate-notes
