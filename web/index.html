@@ -122,8 +122,9 @@
   </footer>
 </main>
 <script>
-  // Ardens' player loads the game from this page's own address (GitHub Pages allows it).
-  var file = new URL('DiamondMine.arduboy?v=__VERSION__', window.location.href).href;
+  // Ardens' player fetches the game through its proxy, which takes only URLs ending in .arduboy (no query):
+  // the build's version is in the file name, so no old copy is kept anywhere.
+  var file = new URL('DiamondMine-__VERSION__.arduboy', window.location.href).href;
   document.getElementById('emulator').src =
     'https://tiberiusbrown.github.io/Ardens/player.html?file=' + encodeURIComponent(file);
 </script>
