@@ -2,7 +2,7 @@
 #include <stdint.h>
 #include "../../config.h"
 
-// Text in the Arduboy font, from the FX data (fxd::font). Strings live in the FX data too (fxdata.txt);
+// Text in the 3x5 font, capitals only, from the FX data (fxd::font). Strings live in the FX data too (fxdata.txt);
 // numbers and the like are made in a small buffer in RAM. '\n' starts a line under the first one.
 
 void initText(); // after FX::begin
@@ -15,6 +15,7 @@ void drawMore(uint24_t text);
 void drawMoreRam(const char *text);
 void drawMoreChar(char c);
 void drawMoreNumber(uint16_t n);
+void drawMoreNumber32(uint32_t n);
 
 // A filled box, written into the screen buffer a byte (8 rows) at a time: Arduboy2's fillRect draws it
 // pixel by pixel, far too slow for the bars and boxes drawn every frame. Clipped to the screen.

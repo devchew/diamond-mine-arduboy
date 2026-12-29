@@ -31,7 +31,7 @@ void setup() {
     initMap();
     initEntities();
     initUi();
-    openTitle(loadSettings()); // the save's settings now (sound, buttons); A or B loads the rest, or starts a new game
+    openTitle(loadSettings()); // the save's settings now (sound, buttons); BTN_DO loads the rest, or starts a new game
 }
 
 void loop() {
@@ -42,8 +42,7 @@ void loop() {
     updateSounds();
 
     if (titleOpen()) {
-        updateEntities(); // the mine behind the title
-        updateTitle();    // A or B: the game, from the next frame
+        updateTitle(); // BTN_DO: the game, from the next frame
     } else {
         updateUi();
         if (!uiPaused()) {
@@ -51,12 +50,12 @@ void loop() {
             updateGame(); // may open a dialog: the game waits from the next frame
         }
     }
-    updateMap();
+    updateMap(cursorY);
     updateLed();
 
     // Every frame is drawn (FPS, config.h).
     if (titleOpen()) {
-        drawTitle(); // no updateSave: its mine must never land in the save
+        drawTitle(); // no updateSave: there is no game yet
     } else {
         updateSave(); // in the screen buffer, cleared by the last display: before anything is drawn
         drawUi();

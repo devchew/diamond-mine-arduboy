@@ -7,8 +7,8 @@
 // its slots hold the ones on the way, progress = how far up (0 = the bottom edge).
 
 // Progress per frame: beltSpeed(), as a belt: an item leaves the belt and goes on at its pace.
-// The door (fxd::bay) covers the top 3 px of the ramp's cell: an item is wholly through it at 7 px up.
-#define RAMP_GONE 224
+// It is through the door at the top of the ramp 8 px up.
+#define RAMP_GONE 176
 
 bool rampAccept(uint8_t cell, uint8_t itemType, uint8_t /* fromSide */, bool apply) {
     if (itemType >= ITEM_TYPE_COUNT) {
@@ -44,13 +44,12 @@ void rampUpdate(uint8_t cell) {
 }
 
 void rampDraw(uint8_t cell) {
-    FX::drawBitmap(cellScreenX(cell), cellScreenY(cell), fxd::rampSprite, animFrame(beltAnimTicks, 2), dbmNormal);
+    FX::drawBitmap(cellScreenX(cell), cellScreenY(cell), fxd::rampSprite, beltFrame(), dbmNormal);
 }
 
-// The items riding up. drawBay, after them, puts the door over the top of the ramp, so they seem to go
-// into the warehouse. Their lower half starts on the belt below (where the belt drew it last).
+// The items riding up, from the bottom edge (where the belt below left them) to the door.
 void rampDrawItems(uint8_t cell) {
-    int16_t x = cellScreenX(cell) + GRID_SIZE / 2, y = cellScreenY(cell) + GRID_SIZE;
+    int16_t x = cellScreenX(cell) + CELL_MID, y = cellScreenY(cell) + CELL_MID + GRID_SIZE / 2;
     for (uint8_t i = 0; i < MAX_ITEM_SLOTS; i++) {
         if (slotItem(cell, i) != ITEM_NONE) {
             drawItem(slotItem(cell, i), x, y - beltProgress(cell, i) * GRID_SIZE / 256); // centre: from the bottom edge up

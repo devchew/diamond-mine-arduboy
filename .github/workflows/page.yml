@@ -1,4 +1,5 @@
-# Builds Diamond Mine and deploys the page with it to GitHub Pages; the page plays it in the Ardens player.
+# Builds Diamond Mine and deploys the page with it to GitHub Pages; the page plays it in the Ardens web
+# player, served from the same site (scripts/site.sh).
 # Settings > Pages > Source must be "GitHub Actions".
 name: Deploy game to Pages
 
@@ -47,21 +48,14 @@ jobs:
             ~/.arduino15
             ~/Arduino/libraries
             build/tools
-          key: arduboy-${{ runner.os }}-${{ hashFiles('scripts/build.sh') }}
+          key: arduboy-${{ runner.os }}-${{ hashFiles('scripts/build.sh', 'scripts/site.sh') }}
 
       - name: Build game
         run: bash scripts/build.sh
 
       - name: Assemble site
-        run: |
-          mkdir -p _site
-          cp -R web/. _site/
-          cp build/DiamondMine.arduboy build/DiamondMine.hex _site/
-          cp build/fxdata.bin _site/DiamondMine-fxdata.bin
-          # For the player: a new file name for every build, so nothing keeps an old one. In the name, not a
-          # ?v= query: the player's proxy (api.combee.net) refuses a URL that does not end in .arduboy.
-          cp build/DiamondMine.arduboy "_site/DiamondMine-${GITHUB_SHA::8}.arduboy"
-          sed -i "s/__VERSION__/${GITHUB_SHA::8}/g" _site/index.html
+        # web/, the game and the pinned Ardens web player (cached with the tools in build/tools)
+        run: bash scripts/site.sh "${GITHUB_SHA::8}"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

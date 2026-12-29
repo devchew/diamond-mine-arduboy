@@ -43,7 +43,7 @@ void updateDialog() {
         openedAt++; // a press meant for the game does not close it at once
         return;
     }
-    if (arduboy.justPressed(BTN_TURN)) {
+    if (arduboy.justPressed(BTN_DO)) {
         queueHead = (queueHead + 1) % DIALOG_QUEUE;
         queueCount--;
         sfx(Sfx::Pick);
@@ -61,13 +61,13 @@ void drawDialog() {
     if (queueCount == 0) {
         return;
     }
-    // The title on a white bar with "A:Next" / "A:OK" at its right end, the text under it.
-    fillBox(0, 0, SCREEN_W, FONT_H, true);
+    // A rounded box over the screen: the title on a white bar, the lines under it, and once it may be
+    // closed a blinking "A:NEXT" (more to come) or "A:OK".
+    fillBox(1, 5, 126, 54, false);
+    arduboy.drawRoundRect(2, 6, 124, 52, 3, WHITE);
+    fillBox(3, 7, 122, 9, true);
     textReverse(true);
-    drawTextRam(SCREEN_W - (queueCount > 1 ? 6 : 4) * FONT_W, 0, "");
-    drawMoreChar(BTN_TURN_CHAR);
-    drawMore(queueCount > 1 ? fxd::tNext : fxd::tOk);
-    drawTextRam(1, 0, "");
+    drawTextRam(7, 9, "");
     uint24_t p = queue[queueHead];
     for (uint8_t c; (c = fxChar(p)) != 0; p++) {
         if (c == '\n') {
@@ -77,7 +77,12 @@ void drawDialog() {
     }
     textReverse(false);
     if (fxChar(p)) {
-        drawText(0, FONT_H, p + 1);
+        drawText(9, 19, p + 1); // its own line breaks, 7 px apart
+    }
+    if (openedAt >= FRAMES(20) && (arduboy.frameCount & FRAMES(32))) {
+        drawTextRam(queueCount > 1 ? 95 : 103, 50, "");
+        drawMoreChar(BTN_DO_CHAR);
+        drawMore(queueCount > 1 ? fxd::tNext : fxd::tOk);
     }
 }
 
@@ -86,19 +91,13 @@ void dialogToast(uint24_t text) {
     toastFrames = TOAST_FRAMES;
 }
 
-void drawToast(bool bottom) {
+void drawToast() {
     if (toastFrames == 0) {
         return;
     }
     toastFrames--;
-    uint8_t lines = 1;
-    for (uint24_t p = toastText; uint8_t c = fxChar(p); p++) {
-        lines += c == '\n';
-    }
-    int16_t h = lines * FONT_H + 2;
-    int16_t y = bottom ? SCREEN_H - h : 0;
-    fillBox(0, y, SCREEN_W, h, true);
+    fillBox(0, 56, MAP_PX_W, 8, true); // a strip at the bottom of the map
     textReverse(true);
-    drawText(2, y + 1, toastText);
+    drawText(2, 58, toastText);
     textReverse(false);
 }

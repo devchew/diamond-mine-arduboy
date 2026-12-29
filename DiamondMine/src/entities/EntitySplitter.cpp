@@ -87,13 +87,10 @@ bool splitterAccept(uint8_t cell, uint8_t itemType, uint8_t /* fromSide */, bool
 }
 
 void splitterDraw(uint8_t cell) {
-    // Its belts always run, at the belts' pace.
-    uint8_t frame = entDir(cell) * 2 + animFrame(beltAnimTicks, 2);
-    FX::drawBitmap(cellScreenX(cell), cellScreenY(cell), fxd::splitterSprite, frame, dbmNormal);
+    FX::drawBitmap(cellScreenX(cell), cellScreenY(cell), fxd::splitterSprite, entDir(cell), dbmNormal);
 }
 
-// Each item: from the back edge to the centre, then on to the side it turned to; the box over them,
-// so they go in at the back and come out at a side.
+// Each item: from the back edge to the centre, then on to the side it turned to.
 void splitterDrawItems(uint8_t cell) {
     if (slotItem(cell, 0) == ITEM_NONE) {
         return; // kept packed: nothing to cover
@@ -102,7 +99,7 @@ void splitterDrawItems(uint8_t cell) {
     const int16_t x = cellScreenX(cell), y = cellScreenY(cell);
     const uint8_t d = entDir(cell);
     for (uint8_t i = 0; i < MAX_ITEM_SLOTS && slotItem(cell, i) != ITEM_NONE; i++) {
-        int16_t px = x + half, py = y + half;
+        int16_t px = x + CELL_MID, py = y + CELL_MID;
         uint8_t p = beltProgress(cell, i);
         if (p <= SPLITTER_CENTRE) {
             int8_t back = half - p * half / SPLITTER_CENTRE; // px behind the centre
@@ -115,7 +112,6 @@ void splitterDrawItems(uint8_t cell) {
         }
         drawItem(slotItem(cell, i), px, py);
     }
-    FX::drawBitmap(x, y, fxd::splitterTop, d, dbmMasked);
     uint8_t p = beltProgress(cell, 0);
     if (p == SPLITTER_CENTRE || p == SPLITTER_EDGE) {
         entityDrawBlocked(cell); // neither side has room / its side has none

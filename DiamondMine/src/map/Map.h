@@ -13,9 +13,8 @@
 #define MAP_DIAMOND 7
 #define MAP_SILVER 8     // silver ore: crusher, then smelter
 #define MAP_TILE_COUNT 9 // keep = last MAP_* + 1
-#define TILE_LOCKED 9    // the frame of fxd::tiles for land not bought yet
 
-// The loading bay: one picture (fxd::bay) over map rows 0 and 1; its bottom row has docks in
+// The loading bay: one picture (fxd::bay, 96 x 24) over map rows 0 and 1; its bottom row has docks in
 // columns LOADING_BAY_DOCK_FIRST.., where the ramps stand.
 #define LOADING_BAY_ROWS 2 // map rows it takes, from the top: no machine stands there
 #define LOADING_BAY_DOCK_FIRST 5
@@ -25,14 +24,13 @@
 extern uint8_t currentMapHeight; // rows of the plot bought so far: the cursor stays in them
 #define MAP_START_HEIGHT 6       // rows owned at the start
 #define MAP_LAND_STEP 2          // rows added by one land purchase
-extern uint8_t mapOffset;        // first visible map row once scrolling ends
-extern int16_t mapScrollY;       // scroll in pixels now: slides towards mapOffset * GRID_SIZE in updateMap
+extern int16_t mapScrollY;       // the view's top edge in map pixels: eases towards mapScrollTarget in updateMap
 
 // Map row y -> screen y in pixels, after scrolling. May be negative or below the map area.
 inline int16_t mapScreenY(int8_t y) {
     return y * GRID_SIZE - mapScrollY;
 }
-// Whether any part of map row y is on screen (while scrolling, that can be one row more than fits).
+// Whether any part of map row y is on screen.
 inline bool isRowVisible(int8_t y) {
     return y * GRID_SIZE + GRID_SIZE > mapScrollY && y * GRID_SIZE < mapScrollY + MAP_PX_H;
 }
@@ -40,19 +38,14 @@ inline bool isRowVisible(int8_t y) {
 inline bool isRowOwned(int8_t y) {
     return y >= 0 && y < currentMapHeight;
 }
-// Rows kept visible between the cursor and the edge of the screen when scrolling.
-#define SCROLL_MARGIN 1
-// Scrolls as little as possible so row y is on screen, with SCROLL_MARGIN rows around it.
-void scrollToRow(uint8_t y);
+// Where the view goes for the cursor on row y: as little scrolling as keeps a row of margin around it,
+// never past the top, nor more than one row (the land for sale) past the plot.
+int16_t mapScrollTarget(uint8_t y);
 
 void initMap();
-// The title's own little plot instead of the real one (Title.cpp), until initMap.
-void setTitleMap();
-void updateMap();    // once a frame: moves the view a step towards mapOffset
-void drawMap();      // the tiles, before the machines
-void drawBay();      // the loading bay, after the machines: its doors hide the items going in
-// Land not bought yet from screen row y down, h pixels; `fence`: on its top edge.
-void drawLockedLand(int16_t y, int16_t h, bool fence);
+void updateMap(uint8_t cursorRow); // once a frame: eases the view towards the cursor, which never leaves the screen
+// The loading bay, the tiles (not under the machines: they are drawn over black) and the land for sale.
+void drawMap();
 
 // Tile at (x, y); MAP_EMPTY outside the map.
 uint8_t getTileAt(int8_t x, int8_t y);

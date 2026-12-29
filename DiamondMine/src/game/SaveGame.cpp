@@ -113,8 +113,7 @@ bool loadGame() {
     if (d.cursorX < MAP_TILES_WIDTH && isRowOwned(d.cursorY)) {
         cursorX = d.cursorX;
         cursorY = d.cursorY;
-        scrollToRow(cursorY);
-        mapScrollY = mapOffset * GRID_SIZE; // no scrolling in from the top
+        mapScrollY = mapScrollTarget(cursorY); // no scrolling in from the top
     }
     arduboy.clear();
     dialogToast(fxd::tWelcome);

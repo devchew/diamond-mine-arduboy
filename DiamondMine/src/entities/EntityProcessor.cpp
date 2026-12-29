@@ -7,10 +7,6 @@
 
 #define SMELTER_TIME FRAMES(150) // 2.5 s
 #define CRUSHER_TIME FRAMES(120) // 2 s
-#define SMELTER_ANIM_TICKS FRAMES(8) // the glow flickers
-#define CRUSHER_ANIM_TICKS FRAMES(5) // the rollers turn
-// Each picture: 2 idle frames (at the belts' pace), then 2 working ones.
-#define PROCESSOR_FRAMES 4
 
 static bool isCrusher(uint8_t cell) {
     return entType(cell) == ENTITY_CRUSHER;
@@ -52,15 +48,20 @@ bool processorAccept(uint8_t cell, uint8_t itemType, uint8_t /* fromSide */, boo
     return true;
 }
 
+// Smelter: the fire burns while it works (direction * 2 + frame), cold when idle (8 + direction).
+// Crusher: the rollers turn while it works (direction * 2 + frame).
 void processorDraw(uint8_t cell) {
     bool working = slotItem(cell, 0) != ITEM_NONE;
-    uint8_t frame = entDir(cell) * PROCESSOR_FRAMES;
-    frame += working ? 2 + animFrame(isCrusher(cell) ? CRUSHER_ANIM_TICKS : SMELTER_ANIM_TICKS, 2) : animFrame(beltAnimTicks, 2);
-    FX::drawBitmap(cellScreenX(cell), cellScreenY(cell), isCrusher(cell) ? fxd::crusherSprite : fxd::smelterSprite, frame, dbmMasked);
+    uint8_t d = entDir(cell);
+    uint8_t frame = isCrusher(cell) ? d * 2 + (working ? machineFrame() : 0) : working ? d * 2 + machineFrame() : 8 + d;
+    FX::drawBitmap(cellScreenX(cell), cellScreenY(cell), isCrusher(cell) ? fxd::crusherSprite : fxd::smelterSprite, frame, dbmNormal);
 }
 
-// Alt mode: the progress bar, and the dot while the finished item cannot go out.
+// The finished item waiting in the window; Alt mode: the progress bar, and the dot while it cannot go out.
 void processorDrawOverlay(uint8_t cell) {
+    if (slotItem(cell, 1) != ITEM_NONE) {
+        drawItem(slotItem(cell, 1), cellScreenX(cell) + CELL_MID + 1, cellScreenY(cell) + CELL_MID + 1);
+    }
     if (slotItem(cell, 0) != ITEM_NONE) {
         entityDrawProgress(cell, slotProgress(cell, 0), processTime(cell));
     }

@@ -11,10 +11,6 @@ void conveyorUpdate(uint8_t cell);
 bool conveyorAccept(uint8_t cell, uint8_t itemType, uint8_t fromSide, bool apply);
 void conveyorDraw(uint8_t cell);
 void conveyorDrawItems(uint8_t cell);
-// Game frames per frame of the belt animation, so the pattern moves with the items (see beltSpeed()).
-// The idle animation of every machine runs at this pace too. Set by drawEntities: it follows the upgrades.
-extern uint8_t beltAnimTicks;
-void updateBeltAnimTicks();
 
 // Drills: EntityDrill.cpp
 void drillUpdate(uint8_t cell);

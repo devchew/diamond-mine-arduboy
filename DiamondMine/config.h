@@ -6,24 +6,24 @@
 
 extern Arduboy2Base arduboy;
 
-// The buttons by what they do. By default B builds, buys and picks; A rotates, closes and goes on,
-// and held it is the modifier: A + left / right picks the machine, A + B opens the shop, A held alone the menu.
-// The menu's Swap A/B turns them round (swapAB, kept in the save).
+// The buttons by what they do. By default A builds, buys and goes on in the messages (held with the
+// D-pad: a line of belts); B turns the machine (on empty ground: the next tool), B + left / right picks
+// the tool, B held opens the shop and menu, and closes it. The menu's Swap A/B turns them round
+// (swapAB, kept in the save).
 extern bool swapAB;
-#define BTN_DO (swapAB ? A_BUTTON : B_BUTTON)
-#define BTN_TURN (swapAB ? B_BUTTON : A_BUTTON)
-#define BTN_DO_CHAR (swapAB ? 'A' : 'B') // for the texts on screen
-#define BTN_TURN_CHAR (swapAB ? 'B' : 'A')
+#define BTN_DO (swapAB ? B_BUTTON : A_BUTTON)
+#define BTN_TURN (swapAB ? A_BUTTON : B_BUTTON)
+#define BTN_DO_CHAR (swapAB ? 'B' : 'A') // for the texts on screen
+#define BTN_TURN_CHAR (swapAB ? 'A' : 'B')
 
 // Map size in cells. GRID_SIZE is also the size of one cell in pixels.
-#define GRID_SIZE 8
+#define GRID_SIZE 12
 #define MAP_MAX_HEIGHT 24
 #define MAP_TILES_WIDTH 8
-// The map takes the left half of the screen, all of its height; the panel is on the right.
-#define MAP_ROWS_ON_SCREEN 8
+// The map takes 96 x 64 on the left, scrolled by the pixel (Map.h); the panel the 32 px on the right.
 #define MAP_PX_W (MAP_TILES_WIDTH * GRID_SIZE)
-#define MAP_PX_H (MAP_ROWS_ON_SCREEN * GRID_SIZE)
-#define PANEL_X (MAP_PX_W + 2) // left edge of the panel's text
+#define MAP_PX_H 64
+#define PANEL_X (MAP_PX_W + 1) // left edge of the panel's text
 
 // The game runs and draws at FPS frames a second. The original ran at 60 and drew every other frame;
 // here a full mine, the FX drawing and the music's interrupt do not fit in 60, so the logic runs at 30
@@ -35,5 +35,6 @@ extern bool swapAB;
 
 #define SCREEN_W 128
 #define SCREEN_H 64
-#define FONT_W 6
-#define FONT_H 8
+// The 3x5 font (fxd::font): 4 px a character, 7 px a line.
+#define FONT_W 4
+#define FONT_H 7

@@ -145,7 +145,7 @@ void initGame() {
     dialogPush(fxd::mIntro1);
     dialogPush(fxd::mIntro2);
     dialogPush(fxd::mFirstSteps);
-    dialogPush(swapAB ? fxd::mControlsA : fxd::mControlsB);
+    dialogPush(swapAB ? fxd::mControlsB : fxd::mControlsA); // by the button that builds
 }
 
 static uint8_t settingsFlags() {
@@ -212,7 +212,7 @@ void updateGame() {
 
     if (!shopUnlocked && money >= SHOP_OPEN_MONEY) {
         shopUnlocked = true;
-        dialogPush(fxd::mShopOpen);
+        dialogPush(swapAB ? fxd::mShopOpenB : fxd::mShopOpenA);
     }
 
     updateHints();
@@ -231,7 +231,7 @@ void updateGame() {
         dialogPush(contractDone(contract));
         contractsDone++;
         if (contractsDone == DYNAMITE_AFTER) {
-            dialogPush(swapAB ? fxd::mDynamiteA : fxd::mDynamiteB);
+            dialogPush(swapAB ? fxd::mDynamiteB : fxd::mDynamiteA);
         }
         if (contract + 1u < CONTRACT_COUNT) {
             startContract(contract + 1);

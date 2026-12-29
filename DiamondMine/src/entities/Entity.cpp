@@ -5,6 +5,7 @@
 uint8_t cellEnt[CELLS - FIRST_CELL];
 uint8_t cellItems[CELLS - FIRST_CELL];
 uint8_t cellProgress[CELLS - FIRST_CELL][2];
+uint8_t beltPhase = 0;
 
 uint8_t slotDir(uint8_t cell, uint8_t slot) {
     return (slotProgress(cell, slot) & 1) | (entByte(cell) >> (ENT_SLOT_DIR_SHIFT + slot) & 1) << 1;
@@ -182,6 +183,7 @@ bool entityCanPush(uint8_t from, uint8_t dir, uint8_t itemType) {
 }
 
 void updateEntities() {
+    beltPhase = (beltPhase + beltSpeed()) & 127; // half a cell (128 of progress) is the pattern's period
     for (uint8_t cell = FIRST_CELL; cell < CELLS; cell++) { // row 0 is the bay's roof: nothing there
         switch (entType(cell)) {
         case ENTITY_CONVEYOR:
@@ -204,10 +206,6 @@ void updateEntities() {
     }
 }
 
-uint8_t animFrame(uint8_t ticks, uint8_t count) {
-    return ticks && count > 1 ? (arduboy.frameCount / ticks) % count : 0;
-}
-
 void entityDrawProgress(uint8_t cell, uint16_t done, uint16_t total) {
     if (altMode && done) {
         arduboy.drawFastHLine(cellScreenX(cell) + 1, cellScreenY(cell) + GRID_SIZE - 2, done * (GRID_SIZE - 2) / total, WHITE);
@@ -223,11 +221,10 @@ void entityDrawBlocked(uint8_t cell) {
 }
 
 void drawItem(uint8_t itemType, int16_t cx, int16_t cy) {
-    FX::drawBitmap(cx - ITEM_W / 2, cy - ITEM_H / 2, fxd::itemSprite, itemType, dbmMasked);
+    FX::drawBitmap(cx - 3, cy - 3, fxd::itemSprite, itemType, dbmMasked);
 }
 
 void drawEntities() {
-    updateBeltAnimTicks();
     // The rows on screen, and one more each way: items on a belt stick out into the next row.
     int8_t first = mapScrollY / GRID_SIZE - 1, last = (mapScrollY + MAP_PX_H - 1) / GRID_SIZE + 1;
     uint8_t from = first < 1 ? FIRST_CELL : first * MAP_TILES_WIDTH;

@@ -1,4 +1,6 @@
 #include "Map.h"
+#include "../entities/Entity.h"
+#include "../game/Game.h"
 #include "../ui/Text.h"
 
 // The plot, top to bottom, one row of MAP_TILES_WIDTH a line. The loading bay's rows are left
@@ -31,22 +33,9 @@ static const char PLOT[MAP_MAX_HEIGHT][MAP_TILES_WIDTH] PROGMEM = {
     {'.', '.', '.', 'd', '.', '.', 'd', '.'}, // 23
 };
 
-// The title's plot: the same loading bay, earth and a few deposits under its little mine (Title.cpp).
-struct TitleTile {
-    uint8_t x, y, tile;
-};
-static const TitleTile TITLE_TILES[] PROGMEM = {
-    {0, 3, MAP_SILVER}, {2, 4, MAP_COPPER}, {1, 5, MAP_SILVER}, {4, 5, MAP_IRON}, {6, 3, MAP_DIAMOND},
-};
-
 uint8_t currentMapHeight = MAP_START_HEIGHT;
-uint8_t mapOffset = 0;
 int16_t mapScrollY = 0;
 static uint8_t blasted[MAP_BLAST_BYTES];
-static bool titleMap = false;
-
-// Each frame the view covers 1/SCROLL_EASE of the way left (at least 1 px): fast at first, then easing in.
-#define SCROLL_EASE (FPS == 60 ? 4 : 2)
 
 static uint8_t plotTile(char c) {
     return c == 's' ? MAP_STONE : c == 'c' ? MAP_COAL : c == 'i' ? MAP_IRON : c == 'p' ? MAP_COPPER : c == 'd' ? MAP_DIAMOND : c == 'v' ? MAP_SILVER : MAP_EMPTY;
@@ -62,14 +51,8 @@ static bool isBlasted(uint8_t i) {
 
 void initMap() {
     currentMapHeight = MAP_START_HEIGHT;
-    mapOffset = 0;
     mapScrollY = 0;
-    titleMap = false;
     memset(blasted, 0, sizeof(blasted));
-}
-
-void setTitleMap() {
-    titleMap = true;
 }
 
 uint8_t getTileAt(int8_t x, int8_t y) {
@@ -79,14 +62,6 @@ uint8_t getTileAt(int8_t x, int8_t y) {
     if (y < LOADING_BAY_ROWS) {
         return y == LOADING_BAY_ROWS - 1 && x >= LOADING_BAY_DOCK_FIRST && x < LOADING_BAY_DOCK_FIRST + LOADING_BAY_DOCK_COUNT ? MAP_BAY_DOCK : MAP_BAY;
     }
-    if (titleMap) {
-        for (const TitleTile &t : TITLE_TILES) {
-            if (pgm_read_byte(&t.x) == x && pgm_read_byte(&t.y) == y) {
-                return pgm_read_byte(&t.tile);
-            }
-        }
-        return MAP_EMPTY;
-    }
     uint8_t tile = plotAt(x, y);
     if (tile == MAP_STONE && isBlasted(y * MAP_TILES_WIDTH + x)) {
         return MAP_EMPTY;
@@ -94,32 +69,60 @@ uint8_t getTileAt(int8_t x, int8_t y) {
     return tile;
 }
 
-void updateMap() {
-    int16_t diff = mapOffset * GRID_SIZE - mapScrollY;
-    if (diff == 0) {
-        return;
+int16_t mapScrollTarget(uint8_t y) {
+    int16_t s = mapScrollY;
+    int16_t top = (y - 1) * GRID_SIZE, bottom = (y + 2) * GRID_SIZE - MAP_PX_H; // a row of margin each way
+    if (s < bottom) {
+        s = bottom;
     }
-    int16_t step = diff / SCROLL_EASE;
-    if (step == 0) {
-        step = diff > 0 ? 1 : -1;
+    if (s > top) {
+        s = top;
     }
-    mapScrollY += step;
+    int16_t max = (currentMapHeight < MAP_MAX_HEIGHT ? currentMapHeight + 1 : MAP_MAX_HEIGHT) * GRID_SIZE - MAP_PX_H;
+    if (s > max) {
+        s = max;
+    }
+    return s < 0 ? 0 : s;
 }
 
-void drawLockedLand(int16_t y, int16_t h, bool fence) {
-    for (int16_t ty = y; ty < y + h; ty += GRID_SIZE) {
-        for (uint8_t x = 0; x < MAP_PX_W; x += GRID_SIZE) {
-            FX::drawBitmap(x, ty, fxd::tiles, TILE_LOCKED, dbmNormal);
-        }
+void updateMap(uint8_t cursorRow) {
+    int16_t left = mapScrollTarget(cursorRow) - mapScrollY;
+    // Half the way a frame, three quarters when far behind (a held D-pad), at least a pixel.
+    int16_t step = left > GRID_SIZE || left < -GRID_SIZE ? left * 3 / 4 : left / 2;
+    mapScrollY += step ? step : (left > 0) - (left < 0);
+    int16_t top = cursorRow * GRID_SIZE, least = top + GRID_SIZE - MAP_PX_H; // the cursor itself never leaves the screen
+    if (mapScrollY < least) {
+        mapScrollY = least;
     }
-    if (fence) {
-        for (uint8_t x = 0; x < MAP_PX_W; x += 4) {
-            arduboy.drawFastHLine(x, y, 3, WHITE);
-        }
+    if (mapScrollY > top) {
+        mapScrollY = top;
+    }
+}
+
+// Frames of fxd::tiles by MAP_*: 0-3 are earth (one picked by the cell), 0xFF nothing (the bay draws itself).
+static const uint8_t TILE_FRAMES[MAP_TILE_COUNT] PROGMEM = {0, 4, 5, 0xFF, 0xFF, 6, 7, 8, 9};
+
+// Land not bought yet: dots, a dashed edge on top of every row, and the price on the first one.
+static void drawLockedRow(int8_t row, int16_t y) {
+    uint8_t odd = (row & 1) * 2;
+    for (uint8_t x = 0; x < MAP_PX_W; x += 4) {
+        arduboy.drawPixel(x + odd, y + 5, WHITE);
+        arduboy.drawPixel(x + 2 - odd, y + 9, WHITE);
+    }
+    for (uint8_t x = 0; x < MAP_PX_W; x += 8) {
+        arduboy.drawFastHLine(x, y, 5, WHITE);
+    }
+    if (row == currentMapHeight && y <= SCREEN_H - 5) {
+        fillBox(26, y + 2, 45, 9, false);
+        drawText(28, y + 4, fxd::tLand);
+        drawMoreNumber(landPrice());
     }
 }
 
 void drawMap() {
+    if (mapScrollY < LOADING_BAY_ROWS * GRID_SIZE) {
+        FX::drawBitmap(0, -mapScrollY, fxd::bay, 0, dbmNormal);
+    }
     int8_t firstRow = mapScrollY / GRID_SIZE;
     int8_t lastRow = (mapScrollY + MAP_PX_H - 1) / GRID_SIZE;
     if (lastRow >= MAP_MAX_HEIGHT) {
@@ -128,43 +131,23 @@ void drawMap() {
     for (int8_t j = firstRow < LOADING_BAY_ROWS ? LOADING_BAY_ROWS : firstRow; j <= lastRow; j++) {
         int16_t y = mapScreenY(j);
         if (!isRowOwned(j)) {
-            // Land not bought yet: its ore stays hidden. A fence on its top edge, and a sign.
-            drawLockedLand(y, GRID_SIZE, j == currentMapHeight);
+            drawLockedRow(j, y);
             continue;
         }
         for (uint8_t i = 0; i < MAP_TILES_WIDTH; i++) {
-            FX::drawBitmap(i * GRID_SIZE, y, fxd::tiles, getTileAt(i, j), dbmNormal);
+            if (entityAt(i, j) != NO_CELL) {
+                continue; // the machine covers its cell
+            }
+            uint8_t tile = getTileAt(i, j);
+            uint8_t frame = pgm_read_byte(&TILE_FRAMES[tile]);
+            if (tile == MAP_EMPTY) {
+                frame = (i * 7 + j * 5 + (i ^ j)) & 3; // a few specks of earth
+            }
+            if (frame != 0 && frame != 0xFF) {
+                FX::drawBitmap(i * GRID_SIZE, y, fxd::tiles, frame, dbmNormal);
+            }
         }
     }
-    if (currentMapHeight < MAP_MAX_HEIGHT && isRowVisible(currentMapHeight) && !titleMap) {
-        int16_t y = mapScreenY(currentMapHeight) + 2;
-        fillBox(6, y - 1, 52, 10, false);
-        FX::setCursor(8, y);
-        FX::drawString(fxd::tForSale);
-    }
-}
-
-void drawBay() {
-    FX::drawBitmap(0, -mapScrollY, fxd::bay, 0, dbmMasked);
-}
-
-void scrollToRow(uint8_t y) {
-    int8_t offset = mapOffset;
-    if ((int8_t)y < offset + SCROLL_MARGIN) {
-        offset = y - SCROLL_MARGIN;
-    } else if (y >= offset + MAP_ROWS_ON_SCREEN - SCROLL_MARGIN) {
-        offset = y - MAP_ROWS_ON_SCREEN + SCROLL_MARGIN + 1;
-    }
-    // Never past the top, nor more than one row (the land for sale) past the plot: at its edges the margin disappears.
-    int8_t bottom = currentMapHeight < MAP_MAX_HEIGHT ? currentMapHeight + 1 : MAP_MAX_HEIGHT;
-    int8_t maxOffset = bottom - MAP_ROWS_ON_SCREEN;
-    if (offset > maxOffset) {
-        offset = maxOffset;
-    }
-    if (offset < 0) {
-        offset = 0;
-    }
-    mapOffset = offset;
 }
 
 uint24_t mapTileName(uint8_t tileType) {

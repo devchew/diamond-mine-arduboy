@@ -1,6 +1,6 @@
 # Diamond Mine for Arduboy FX
 
-![The title screen: a small mine at work](screenshots/title.png)
+![The title screen](screenshots/title.png)
 
 A small factory game about a very long plot of land, for the [Arduboy FX](https://www.arduboy.com/).
 A demake of [Diamond Mine for CHGame](https://github.com/devchew/diamond-mine): the same game, the same
@@ -19,8 +19,8 @@ faster belts and the next rows of land, and dig your way down to the diamonds. S
 
 | | |
 |:---:|:---:|
-| ![A mine: drills, belts, a smelter, a splitter](screenshots/gameplay.png) | ![The shop](screenshots/shop.png) |
-| The mine on the left, the panel on the right | Spend it all in the shop |
+| ![A mine: drills, belts, a splitter, a crusher, a smelter](screenshots/gameplay.png) | ![The shop](screenshots/shop.png) |
+| The mine on the left, the panel on the right | The shop, with the menu below it |
 
 - **Drills** mine the ore under them: coal, iron, copper, silver and diamonds.
 - **Belts** carry it to one of the three ramps of the loading bay, top right.
@@ -30,32 +30,38 @@ faster belts and the next rows of land, and dig your way down to the diamonds. S
 - **Contracts** pay a bonus for a delivery, and finishing them unlocks more in the shop.
 - **Dynamite** clears the rocks that block your land. The shop sells it late in the game.
 
-The panel shows your money, the machine B builds (and how many are left), the contract and what is under the
-cursor. The mine keeps working while you are in the shop.
+The panel shows your money, the tool A uses (and how many are left), the contract with a progress bar, and what is
+under the cursor. The mine keeps working while you are in the shop.
+
+![A message](screenshots/dialog.png)
 
 ## Controls
 
-The Arduboy has no START or SELECT, so A doubles as a modifier: what it does on its own happens when you let go.
+The Arduboy has no START or SELECT, so B doubles as a modifier: tapped, it turns; held, it picks or opens the shop.
 
-| Button | In the game | In the shop, the menu or a message |
-|---|---|---|
-| D-pad | move the cursor | choose |
-| B | build, remove or blast with what is picked | buy / pick |
-| hold B + D-pad | lay a line of belts, or remove along the way | |
-| A | rotate the machine under the cursor | close / next |
-| hold A + left / right | pick the machine or tool | |
-| A + B | open the shop, once you have earned some money | |
-| hold A (1 s) | open the menu | |
+| Button | In the game | In the shop and menu | In a message |
+|---|---|---|---|
+| D-pad | move the cursor (left and right go round the plot) | choose | |
+| A | build, remove or blast with the tool | buy / pick | next / OK |
+| hold A + D-pad | lay a line of belts, or remove along the way | | |
+| B (tap) | turn the machine under the cursor; on empty ground, the next tool | close | |
+| hold B + left / right | pick the tool: belt, splitter, drill, smelter, crusher, dynamite, remove | | |
+| hold B (½ s) | open the shop and menu | | |
 
-In the browser: arrows, `A` or `Z` for A, `S` or `X` for B.
+Up and down repeat faster the longer they are held. In the browser: arrows, `Z` for A, `X` for B, or the
+console's pad and buttons.
 
-## Menu
+## Shop and menu
+
+One screen. The shop rows come first: belt, splitter, drill, smelter, crusher, dynamite, faster belts, land. They
+open with the first $25; until then they say `??? OPENS AT $25`, and a machine not unlocked yet says `??? LOCKED`.
+A `-` before the price: too dear for now. Under them, the menu:
 
 - **Save game** saves at once. The game also saves itself when you close the shop, and once a minute while something changes.
 - **Alt mode** shows what the machines are doing: a progress bar, and a dot when the output is stuck.
 - **Swap A/B** swaps the two buttons everywhere.
 - **Sound** turns all sound on or off, **Music** only the tune.
-- **New game** starts over. Press B twice to confirm.
+- **New game** starts over. Press A twice to confirm.
 
 ## Building
 
@@ -87,14 +93,14 @@ DiamondMine/DiamondMine.ino, config.h   the main loop, screen layout, buttons, F
 DiamondMine/src/game     items, money, contracts, story, shop prices, save, sound
 DiamondMine/src/map      the plot and the land bought, scrolling
 DiamondMine/src/entities the machines: drill, belt, splitter, smelter / crusher, ramp
-DiamondMine/src/ui       cursor and panel, messages, shop, menu, title
+DiamondMine/src/ui       controls, cursor and panel, messages and toasts, shop and menu, title
 DiamondMine/src/audio    the tune (ATMlib format) and ATMlib's options
 DiamondMine/fxdata       fxdata.txt and the PNGs: edit them in any image editor
 ```
 
 Pictures: white is lit, black is dark, transparent is left as it is. A picture with no transparent pixel is stored
-without a mask (see the comment in `fxdata.txt`). Texts are in `fxdata.txt` too; a message is its title, then at most
-7 lines of 21 characters.
+without a mask (see the comment in `fxdata.txt`). Texts are in `fxdata.txt` too, in capitals (the 3×5 font has no small
+letters); a message is its title, then at most 5 lines of 29 characters, a toast one line of 23.
 
 ## Running it in VS Code
 
@@ -116,7 +122,10 @@ Two GitHub Actions workflows build the game with `scripts/build.sh`:
   `scripts/build.sh`, or by hand, it publishes release `v1.0.<run>` with `DiamondMine-<tag>.hex`,
   `DiamondMine-<tag>-fxdata.bin` and `DiamondMine-<tag>.arduboy`.
 - **Deploy game to Pages** (`.github/workflows/page.yml`): after every push to `master`, or by hand, it deploys
-  `web/` with the game files; the page plays the `.arduboy` in the Ardens player.
+  the site made by `scripts/site.sh`: `web/`, the game files and the Ardens web player (a pinned release, checked
+  by its SHA-256), all from the same place. The player loads the game from the site, and the page's pad and A / B
+  buttons send it key presses. To try it locally: `bash scripts/build.sh && bash scripts/site.sh`, then
+  `cd _site && python3 -m http.server` and open http://localhost:8000.
   In the repository's **Settings → Pages**, set **Source** to **GitHub Actions** once.
 
 ## How it differs from the original
@@ -124,11 +133,11 @@ Two GitHub Actions workflows build the game with `scripts/build.sh`:
 The gameplay is the original's: the same items, prices, machines, contracts, story, plot, land prices and win.
 What changed is what the Arduboy needed:
 
-- **Screen.** Cells of 8 px instead of 16: the plot's 8 columns fill the left half, and it scrolls up and down.
-  The panel on the right takes the place of the hotbar, the top bar and the info box. Items on belts are 4×4 icons.
-  Messages, the shop and the menu take the whole screen.
-- **Buttons.** A is also the modifier, standing in for SELECT and START (see Controls). The Controls and Dynamite
-  messages say so.
+- **Screen.** Cells of 12 px instead of 16: the plot's 8 columns take 96 px on the left, scrolling up and down
+  with the cursor; the 32 px panel on the right takes the place of the hotbar, the top bar and the info box. A 3×5
+  font in capitals. Messages open in a box over the mine; the shop and menu share one screen.
+- **Buttons.** B is also the modifier, standing in for SELECT and START (see Controls). The Controls, Shop and
+  Dynamite messages say so, for either way round of Swap A/B.
 - **Memory.** The machines live in the map's cells (4 bytes a cell) instead of a list of 20-byte entities, and the
   plot comes from flash with a bit a blown-up rock, so it all fits in 2.5 KB of RAM. Pictures, texts and the save are
   in the FX flash.
@@ -141,7 +150,9 @@ What changed is what the Arduboy needed:
 ## Credits
 
 - Game and the original: [devchew/diamond-mine](https://github.com/devchew/diamond-mine).
-- [Arduboy2](https://github.com/MLXXXp/Arduboy2) (BSD-3-Clause), its font in `fxdata/font_6x8.png` via
-  [ArduboyFX](https://github.com/MrBlinky/ArduboyFX) (CC0) by Mr.Blinky, who also wrote `fxdata-build.py`.
+- The look (pictures, the 3×5 font, the screens' layout) and the web page's design come from an earlier
+  Arduboy demake of the game, made from its `feature/story-mvp` branch.
+- [Arduboy2](https://github.com/MLXXXp/Arduboy2) (BSD-3-Clause) and [ArduboyFX](https://github.com/MrBlinky/ArduboyFX)
+  (CC0) by Mr.Blinky, who also wrote `fxdata-build.py`.
 - [ATMlib](https://t-arg.github.io/ATMlib) by TEAM a.r.g. (BSD-3-Clause).
 - [Ardens](https://github.com/tiberiusbrown/Ardens) by Peter Brown (MIT), the emulator in the browser and in VS Code.

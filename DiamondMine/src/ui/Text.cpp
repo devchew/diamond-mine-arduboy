@@ -36,7 +36,11 @@ void drawMoreChar(char c) {
 }
 
 void drawMoreNumber(uint16_t n) {
-    char buf[6];
+    drawMoreNumber32(n);
+}
+
+void drawMoreNumber32(uint32_t n) {
+    char buf[11];
     fmtInt(buf, n);
     FX::drawString(buf);
 }

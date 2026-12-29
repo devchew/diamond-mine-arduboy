@@ -3,7 +3,6 @@
 // Slot 0 is the output buffer: one item. While it is empty, its progress counts frames to the next item.
 // It outputs where it points and takes nothing in.
 #define DRILL_TIME FRAMES(120)      // frames per item, 2 s
-#define DRILL_ANIM_TICKS FRAMES(10) // the bit turns while it drills; it stands still while its output waits
 
 void drillUpdate(uint8_t cell) {
     if (slotItem(cell, 0) == ITEM_NONE) {
@@ -22,8 +21,9 @@ void drillUpdate(uint8_t cell) {
 
 void drillDraw(uint8_t cell) {
     bool working = slotItem(cell, 0) == ITEM_NONE;
-    uint8_t frame = entDir(cell) * 2 + (working ? animFrame(DRILL_ANIM_TICKS, 2) : 0);
-    FX::drawBitmap(cellScreenX(cell), cellScreenY(cell), fxd::drillSprite, frame, dbmMasked);
+    // The bit turns while it drills; it stands still while its output waits.
+    uint8_t frame = entDir(cell) * 2 + (working ? machineFrame() : 0);
+    FX::drawBitmap(cellScreenX(cell), cellScreenY(cell), fxd::drillSprite, frame, dbmNormal);
 }
 
 // Alt mode: how far the next item is, or that it waits for room in front.

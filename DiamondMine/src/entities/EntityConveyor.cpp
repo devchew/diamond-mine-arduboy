@@ -6,13 +6,6 @@
 // Progress per frame: beltSpeed(), at first ~1 s a cell, more with upgrades.
 #define CONVEYOR_GAP 128 // min. progress between two items: 256 / 128 = 2 items a cell
 
-// The pattern moves 2 px a frame (half its period, so 2 frames make the loop): a quarter of a cell.
-// At beltSpeed() an item moves a quarter of a cell in this many game frames, so both go together.
-uint8_t beltAnimTicks = 0;
-void updateBeltAnimTicks() {
-    beltAnimTicks = 64 / beltSpeed();
-}
-
 void conveyorUpdate(uint8_t cell) {
     if (slotItem(cell, 0) == ITEM_NONE) {
         return; // slots are kept packed: no front item, no items
@@ -78,18 +71,15 @@ static uint8_t conveyorInput(uint8_t cell) {
     return out;
 }
 
-// The picture by the direction items come in and go out (fxd::beltSprite): 0-3 straight,
-// 4 + in * 2 a right turn, + 1 a left turn; two frames each.
-static uint8_t beltCombo(uint8_t in, uint8_t out) {
-    if (in == out) {
-        return out;
-    }
-    return 4 + in * 2 + (out == ((in + 1) & 3) ? 0 : 1);
+// The picture by the direction items come in and go out (fxd::beltSprite): by the way in, then the way
+// out, leaving out the way back: 12 shapes of 6 frames.
+static uint8_t beltShape(uint8_t in, uint8_t out) {
+    return in * 3 + out - (out > ((in + 2) & 3));
 }
 
 // Picks a straight or corner picture from the neighbours, so it follows any change to them.
 void conveyorDraw(uint8_t cell) {
-    uint8_t frame = beltCombo(conveyorInput(cell), entDir(cell)) * 2 + animFrame(beltAnimTicks, 2);
+    uint8_t frame = beltShape(conveyorInput(cell), entDir(cell)) * 6 + beltFrame();
     FX::drawBitmap(cellScreenX(cell), cellScreenY(cell), fxd::beltSprite, frame, dbmNormal);
 }
 
@@ -98,7 +88,7 @@ void conveyorDraw(uint8_t cell) {
 void conveyorDrawItems(uint8_t cell) {
     const uint8_t out = entDir(cell);
     const int8_t half = GRID_SIZE / 2;
-    int16_t cx = cellScreenX(cell) + half, cy = cellScreenY(cell) + half;
+    int16_t cx = cellScreenX(cell) + CELL_MID, cy = cellScreenY(cell) + CELL_MID;
     for (uint8_t i = 0; i < MAX_ITEM_SLOTS; i++) {
         uint8_t item = slotItem(cell, i);
         if (item == ITEM_NONE) {

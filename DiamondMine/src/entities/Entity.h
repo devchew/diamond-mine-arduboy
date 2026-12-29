@@ -124,9 +124,18 @@ bool entityPush(uint8_t from, uint8_t dir, uint8_t itemType);
 // Whether entityPush would take the item now, with nothing moved.
 bool entityCanPush(uint8_t from, uint8_t dir, uint8_t itemType);
 
-// Shared drawing. The frame of an animation by the game's frame count, so every machine at the same
-// pace is in step (belts line up): `ticks` game frames a frame, 0 = holds the first one.
-uint8_t animFrame(uint8_t ticks, uint8_t count);
+// Shared drawing. The belts' pattern (6 frames) rides with the items: beltPhase moves on by beltSpeed()
+// each frame the mine runs, and half a cell is the pattern's period. Belts, ramps and their items line up.
+extern uint8_t beltPhase;
+inline uint8_t beltFrame() {
+    return beltPhase * 3 / 64;
+}
+// The machines' two-frame animation (a drill's bit, a smelter's fire, a crusher's rollers).
+inline uint8_t machineFrame() {
+    return arduboy.frameCount >> 2 & 1;
+}
+// The centre of a belt in its cell, in pixels from the cell's top left corner (the pictures are 11 px wide).
+#define CELL_MID 5
 // Alt mode (altMode, Game.h) only: a progress bar along the bottom of the cell, `done` of `total`;
 // and a dot in its top right corner for an output that is stuck.
 void entityDrawProgress(uint8_t cell, uint16_t done, uint16_t total);
@@ -138,5 +147,5 @@ inline int16_t cellScreenX(uint8_t cell) {
 inline int16_t cellScreenY(uint8_t cell) {
     return mapScreenY(cellY(cell));
 }
-// An item's picture centred on (cx, cy).
+// An item's picture (5 x 5, in 8 x 8 with its mask) centred on (cx, cy).
 void drawItem(uint8_t itemType, int16_t cx, int16_t cy);

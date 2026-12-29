@@ -15,10 +15,6 @@
 #define ITEM_SILVER_BAR 9
 #define ITEM_TYPE_COUNT 10 // keep = last ITEM_* + 1
 
-// Size of every item sprite (fxd::itemSprite, a frame by ITEM_*).
-#define ITEM_W 4
-#define ITEM_H 4
-
 // The name in the FX data (fxd::itemNames).
 uint24_t itemName(uint8_t itemType);
 // What the loading bay pays for one.
