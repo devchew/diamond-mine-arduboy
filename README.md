@@ -69,9 +69,10 @@ A `-` before the price: too dear for now. Under them, the menu:
 
 | File | What it is |
 |---|---|
-| `build/DiamondMine.hex` | the program |
+| `build/DiamondMine.hex` | the program for the Arduboy FX (FX chip select on SDA, PORTD1) |
+| `build/DiamondMine-FXC-Mini.hex` | the program for the Arduboy FX-C and the Arduboy Mini (FX chip select on HWB, PORTE2: `-DCART_CS_HWB`, as their boards in the homemade package build it) |
 | `build/fxdata.bin` | the FX data (pictures, texts) with the save area after it, for an emulator or the FX tools |
-| `build/DiamondMine.arduboy` | both in one package (hex + `fxdata-data.bin` + `fxdata-save.bin`), for Ardens, the uploaders and flash carts |
+| `build/DiamondMine.arduboy` | everything in one package for Ardens, the uploaders and flash carts: a binary for each device (`ArduboyFX`, `ArduboyFXC`, `ArduboyMini`) with `fxdata-data.bin`, `fxdata-save.bin` and `cart.png`, the title screen as the cart image. Players that run one binary take the first, the FX one |
 
 It needs:
 
@@ -81,7 +82,7 @@ It needs:
 The first run installs the Arduino AVR core, Arduboy2 and ATMlib, and downloads ArduboyFX and `fxdata-build.py`
 (Mr.Blinky's Arduboy-Python-Utilities) at pinned commits into `build/tools/`. It then turns
 `DiamondMine/fxdata/fxdata.txt` and its PNGs into `DiamondMine/fxdata/fxdata.h` and the FX data, compiles the sketch
-for `arduino:avr:leonardo` and packs the `.arduboy`. The compiler's size report is in `build/compile.log`: the game
+twice for `arduino:avr:leonardo` (FX, and FX-C / Mini) and packs the `.arduboy`. The size reports are in `build/compile.log` and `build/compile-hwb.log`: the game
 uses about 26 KB of the 28 KB of flash and 2.2 KB of the 2.5 KB of RAM.
 
 `fxdata.h` is generated: open the sketch in the Arduino IDE only after one build.
@@ -119,7 +120,7 @@ Or open `build/DiamondMine.arduboy` in [Ardens](https://github.com/tiberiusbrown
 Two GitHub Actions workflows build the game with `scripts/build.sh`:
 
 - **Release game** (`.github/workflows/release.yml`): after a push to `master` that changes `DiamondMine/` or
-  `scripts/build.sh`, or by hand, it publishes release `v1.0.<run>` with `DiamondMine-<tag>.hex`,
+  `scripts/build.sh`, or by hand, it publishes release `v1.0.<run>` with `DiamondMine-<tag>.hex`, `DiamondMine-<tag>-FXC-Mini.hex`,
   `DiamondMine-<tag>-fxdata.bin` and `DiamondMine-<tag>.arduboy`.
 - **Deploy game to Pages** (`.github/workflows/page.yml`): after every push to `master`, or by hand, it deploys
   the site made by `scripts/site.sh`: `web/`, the game files and the Ardens web player (a pinned release, checked

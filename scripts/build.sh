@@ -75,17 +75,28 @@ mv "$FXDATA/fxdata.bin" "$BUILD/fxdata.bin"           # data + save area: for th
 mv "$FXDATA/fxdata-data.bin" "$BUILD/fxdata-data.bin" # the parts on their own, for the .arduboy
 mv "$FXDATA/fxdata-save.bin" "$BUILD/fxdata-save.bin"
 
-# ---- the sketch ----
-echo "== Compiling for $FQBN =="
+# ---- the sketch, twice: the FX chip's select pin differs ----
+# Arduboy FX: on SDA (PORTD1), the library's default. Arduboy FX-C and Arduboy Mini: on HWB (PORTE2), as
+# their boards in MrBlinky's homemade package build it (-DCART_CS_HWB; the two share the pins, only their
+# bootloaders differ, and the bootloader sets the pin up). One program for both.
+echo "== Compiling for $FQBN (Arduboy FX) =="
 "$ARDUINO_CLI" compile --fqbn "$FQBN" --library "$FXLIB" --build-path "$BUILD/sketch" \
   --warnings default "$SKETCH" 2>&1 | tee "$BUILD/compile.log"
 cp "$BUILD/sketch/DiamondMine.ino.hex" "$BUILD/DiamondMine.hex"
+echo "== Compiling for $FQBN (Arduboy FX-C, Arduboy Mini) =="
+"$ARDUINO_CLI" compile --fqbn "$FQBN" --library "$FXLIB" --build-path "$BUILD/sketch-hwb" \
+  --build-property "build.extra_flags={build.usb_flags} -DCART_CS_HWB" \
+  --warnings default "$SKETCH" 2>&1 | tee "$BUILD/compile-hwb.log"
+cp "$BUILD/sketch-hwb/DiamondMine.ino.hex" "$BUILD/DiamondMine-FXC-Mini.hex"
 
-# ---- the .arduboy package: a zip with info.json, the hex and the FX data ----
+# ---- the .arduboy package: a zip with info.json, the hexes, the FX data and the cart image ----
+# A binary for each device; the first is the one players such as Ardens run. cart.png (128x64) is the
+# title screen, for the flash cart menus.
 PKG="$BUILD/package"
 rm -rf "$PKG" "$BUILD/DiamondMine.arduboy"
 mkdir -p "$PKG"
-cp "$BUILD/DiamondMine.hex" "$BUILD/fxdata-data.bin" "$BUILD/fxdata-save.bin" "$PKG/"
+cp "$BUILD/DiamondMine.hex" "$BUILD/DiamondMine-FXC-Mini.hex" "$BUILD/fxdata-data.bin" "$BUILD/fxdata-save.bin" "$PKG/"
+cp "$FXDATA/title.png" "$PKG/cart.png"
 cat >"$PKG/info.json" <<'EOF'
 {
   "schemaVersion": 3,
@@ -101,11 +112,28 @@ cat >"$PKG/info.json" <<'EOF'
       "filename": "DiamondMine.hex",
       "device": "ArduboyFX",
       "flashdata": "fxdata-data.bin",
-      "flashsave": "fxdata-save.bin"
+      "flashsave": "fxdata-save.bin",
+      "cartimage": "cart.png"
+    },
+    {
+      "title": "Diamond Mine",
+      "filename": "DiamondMine-FXC-Mini.hex",
+      "device": "ArduboyFXC",
+      "flashdata": "fxdata-data.bin",
+      "flashsave": "fxdata-save.bin",
+      "cartimage": "cart.png"
+    },
+    {
+      "title": "Diamond Mine",
+      "filename": "DiamondMine-FXC-Mini.hex",
+      "device": "ArduboyMini",
+      "flashdata": "fxdata-data.bin",
+      "flashsave": "fxdata-save.bin",
+      "cartimage": "cart.png"
     }
   ]
 }
 EOF
-(cd "$PKG" && zip -qX "$BUILD/DiamondMine.arduboy" info.json DiamondMine.hex fxdata-data.bin fxdata-save.bin)
+(cd "$PKG" && zip -qX "$BUILD/DiamondMine.arduboy" info.json DiamondMine.hex DiamondMine-FXC-Mini.hex fxdata-data.bin fxdata-save.bin cart.png)
 
-echo "== Done: build/DiamondMine.hex, build/fxdata.bin, build/DiamondMine.arduboy =="
+echo "== Done: build/DiamondMine.hex (FX), build/DiamondMine-FXC-Mini.hex, build/fxdata.bin, build/DiamondMine.arduboy =="

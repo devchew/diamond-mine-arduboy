@@ -49,7 +49,7 @@ if s.count(old) != 1:
 open(p, "w", encoding="utf-8").write(s.replace(old, "const fetchURL = decodeURIComponent(fname);"))
 EOF
 
-cp "$BUILD/DiamondMine.arduboy" "$BUILD/DiamondMine.hex" "$SITE/"
+cp "$BUILD/DiamondMine.arduboy" "$BUILD/DiamondMine.hex" "$BUILD/DiamondMine-FXC-Mini.hex" "$SITE/"
 cp "$BUILD/fxdata.bin" "$SITE/DiamondMine-fxdata.bin"
 # For the player: a new file name for every build, so no cache keeps an old one.
 cp "$BUILD/DiamondMine.arduboy" "$SITE/DiamondMine-$VERSION.arduboy"

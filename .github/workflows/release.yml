@@ -59,6 +59,7 @@ jobs:
           tag="v$VERSION_PREFIX.$GITHUB_RUN_NUMBER"
           mkdir dist
           cp build/DiamondMine.hex "dist/DiamondMine-$tag.hex"
+          cp build/DiamondMine-FXC-Mini.hex "dist/DiamondMine-$tag-FXC-Mini.hex"
           cp build/fxdata.bin "dist/DiamondMine-$tag-fxdata.bin"
           cp build/DiamondMine.arduboy "dist/DiamondMine-$tag.arduboy"
           gh release create "$tag" dist/* \
