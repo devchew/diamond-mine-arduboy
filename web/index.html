@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Diamond Mine na Arduboy FX</title>
-<meta name="description" content="Mała gra o fabryce na bardzo długiej działce, na Arduboy FX. Zagraj w przeglądarce.">
+<title>Diamond Mine for Arduboy FX</title>
+<meta name="description" content="A small factory game on a very long plot of land, for Arduboy FX. Play it in your browser.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script defer src="https://umami.polmaciex.pl/script.js" data-website-id="d578c1d7-5134-4870-8977-0cd36388a391"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Rubik:wght@400;600&display=swap">
@@ -59,10 +59,10 @@ footer a{color:var(--gem)}
 <body>
 <header>
   <div class="bar">
-    <h1>Diamond Mine na Arduboy FX</h1>
+    <h1>Diamond Mine for Arduboy FX</h1>
     <div class="tools">
-      <button id="sound" type="button">Dźwięk: wł.</button>
-      <button id="big" type="button">Duży ekran</button>
+      <button id="sound" type="button">Sound: on</button>
+      <button id="big" type="button">Large screen</button>
       <button id="reset" type="button">Restart</button>
     </div>
   </div>
@@ -72,39 +72,40 @@ footer a{color:var(--gem)}
   <svg id="ground" aria-hidden="true"></svg>
   <div class="in">
     <div class="dev" id="dev">
-      <div class="lcd"><iframe id="player" title="Diamond Mine w emulatorze Ardens" allow="autoplay; fullscreen"></iframe></div>
+      <div class="lcd"><iframe id="player" title="Diamond Mine in the Ardens emulator" allow="autoplay; fullscreen"></iframe></div>
       <div class="pads">
         <div class="cross" id="cross"><i></i><i></i><i></i><i></i></div>
         <div class="ab"><button id="b" type="button">B</button><button id="a" type="button">A</button></div>
       </div>
     </div>
     <section class="how">
-      <h2>Sterowanie</h2>
+      <h2>Controls</h2>
       <dl>
-        <dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></dt><dd>ruch kursora; w lewo i w prawo przechodzi na drugi brzeg działki</dd>
-        <dt>A: <kbd>Z</kbd></dt><dd>postaw maszynę (albo usuń, wysadź); przytrzymaj i jedź strzałkami, żeby ułożyć linię taśm</dd>
-        <dt>B: <kbd>X</kbd></dt><dd>obróć maszynę pod kursorem, a na pustym polu weź następne narzędzie</dd>
-        <dt>B + ← →</dt><dd>wybór narzędzia</dd>
-        <dt>Przytrzymaj B</dt><dd>sklep i menu: zapis, tryb Alt, zamiana A/B, dźwięk, muzyka, nowa gra; kopalnia pracuje dalej</dd>
-        <dt>Rozdzielacz</dt><dd>podaj towar taśmą od tyłu, a wyjdzie na zmianę w lewo i w prawo</dd>
+        <dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></dt><dd>move the cursor; left and right wrap around the plot</dd>
+        <dt>A: <kbd>Z</kbd></dt><dd>place a machine (or remove or blast); hold and move with the arrows to lay a line of belts</dd>
+        <dt>B: <kbd>X</kbd></dt><dd>rotate the machine under the cursor, or select the next tool on empty ground</dd>
+        <dt>B + ← →</dt><dd>select a tool</dd>
+        <dt>Hold B</dt><dd>shop and menu: save, Alt mode, swap A/B, sound, music, new game; the mine keeps working</dd>
+        <dt>Splitter</dt><dd>feed it from behind with a belt, and it sends goods alternately left and right</dd>
       </dl>
-      <h2>Na początek</h2>
-      <p>Weź wiertło (B + →), postaw je na węglu pod rampą ładowni i obracaj B, aż patrzy w górę. Potem weź taśmę
-        i połącz wiertło z rampą. Sklep otwiera się przy $25. Za kontrakt na 100 węgla odblokujesz hutę i rozdzielacz,
-        po dwóch szybsze taśmy, po trzech dynamit na skały. Diamenty leżą na samym końcu działki.</p>
-      <p>Gra zapisuje się po wyjściu ze sklepu, z menu i co minutę, gdy coś się zmienia: tu w tej przeglądarce,
-        na Arduboyu FX w jego pamięci.</p>
+      <h2>Getting started</h2>
+      <p>Select a drill (B + →), place it on coal beneath the loading ramp, and rotate it with B until it faces upward.
+        Then select a belt and connect the drill to the ramp. The shop opens at $25. A contract for 100 coal unlocks
+        the smelter and splitter; the second unlocks faster belts, and the third unlocks dynamite for clearing rocks.
+        The diamonds are at the far end of the plot.</p>
+      <p>The game saves when you leave the shop, from the menu, and once a minute when something changes: here in this
+        browser, or in the Arduboy FX's memory.</p>
       <div class="get">
-        <a class="main" href="DiamondMine.arduboy?v=__VERSION__" download="DiamondMine.arduboy">Pobierz .arduboy</a>
-        <a href="DiamondMine.hex?v=__VERSION__" download="DiamondMine.hex">.hex FX</a>
-        <a href="DiamondMine-FXC-Mini.hex?v=__VERSION__" download="DiamondMine-FXC-Mini.hex">.hex FX-C / Mini</a>
-        <a href="DiamondMine-fxdata.bin?v=__VERSION__" download="DiamondMine-fxdata.bin">dane FX</a>
-        <a href="https://github.com/devchew/diamond-mine-arduboy">Kod</a>
+        <a class="main" href="DiamondMine.arduboy?v=__VERSION__" download="DiamondMine.arduboy">Download .arduboy</a>
+        <a href="DiamondMine.hex?v=__VERSION__" download="DiamondMine.hex">FX .hex</a>
+        <a href="DiamondMine-FXC-Mini.hex?v=__VERSION__" download="DiamondMine-FXC-Mini.hex">FX-C / Mini .hex</a>
+        <a href="DiamondMine-fxdata.bin?v=__VERSION__" download="DiamondMine-fxdata.bin">FX data</a>
+        <a href="https://github.com/devchew/diamond-mine-arduboy">Source code</a>
       </div>
     </section>
   </div>
-  <footer>Demake <a href="https://github.com/devchew/diamond-mine">Diamond Mine z CHGame</a>.
-    Gra działa w emulatorze <a href="https://github.com/tiberiusbrown/Ardens">Ardens</a>.</footer>
+  <footer>Demake of <a href="https://github.com/devchew/diamond-mine">Diamond Mine for CHGame</a>.
+    The game runs in the <a href="https://github.com/tiberiusbrown/Ardens">Ardens</a> emulator.</footer>
 </main>
 <script>
 {
@@ -141,7 +142,7 @@ footer a{color:var(--gem)}
     try { const c = pw().Module._saudio_context; if (c && c.state === "suspended") c.resume(); } catch {}
   }
   player.addEventListener("load", () => applySound());
-  const label = () => { $("sound").textContent = "Dźwięk: " + (sound ? "wł." : "wył."); };
+  const label = () => { $("sound").textContent = "Sound: " + (sound ? "on" : "off"); };
   $("sound").onclick = () => { sound = !sound; store.set(KEY + "-sound", sound ? "1" : "0"); label(); applySound(); wake(); };
   label();
 
@@ -196,7 +197,7 @@ footer a{color:var(--gem)}
   $("dev").addEventListener("contextmenu", (e) => e.preventDefault());
 
   // the bar
-  $("big").onclick = () => { $("big").textContent = document.body.classList.toggle("big") ? "Cała konsola" : "Duży ekran"; };
+  $("big").onclick = () => { $("big").textContent = document.body.classList.toggle("big") ? "Full console" : "Large screen"; };
   $("reset").onclick = () => { releaseAll(); try { pw().location.reload(); } catch { player.src = player.src; } };
   for (const b of document.querySelectorAll(".tools button")) b.addEventListener("click", () => b.blur());
   document.addEventListener("visibilitychange", () => { if (document.hidden) releaseAll(); });
